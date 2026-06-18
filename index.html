@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Would You Rather?!</title>
+  <meta name="description" content="The ultimate Would You Rather game. Pick your side!">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* === Blockbuster-era palette === */
+:root {
+  --bb-navy: #001a4d;
+  --bb-navy-deep: #000f2e;
+  --bb-navy-mid: #002670;
+  --bb-blue: #003399;
+  --bb-yellow: #ffd100;
+  --bb-yellow-soft: #ffe566;
+  --bb-yellow-dark: #ccaa00;
+  --bb-white: #ffffff;
+  --bb-off-white: #e8e4d9;
+  --bb-warm: #fff8e7;
+  --bb-red: #cc0000;
+  --bb-gray: #8899aa;
+  --bb-card: #002060;
+  --bb-card-glow: rgba(255,209,0,0.08);
+  --bb-shadow: 5px 5px 0px rgba(0,0,0,0.5);
+  --bb-shadow-lg: 7px 7px 0px rgba(0,0,0,0.55);
+  --bb-shadow-yellow: 0 0 30px rgba(255,209,0,0.2);
+  --bb-radius: 10px;
+  --bb-radius-lg: 16px;
+  --bb-font-display: 'Oswald', Impact, 'Arial Black', sans-serif;
+  --bb-font-body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  --bb-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--bb-font-body);
+  background: var(--bb-navy-deep);
+  color: var(--bb-white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* === Background === */
+.wyr-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px, transparent 38px,
+      rgba(255,209,0,0.03) 38px, rgba(255,209,0,0.03) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px, transparent 38px,
+      rgba(255,209,0,0.02) 38px, rgba(255,209,0,0.02) 40px
+    ),
+    linear-gradient(180deg, #001030 0%, #001a4d 50%, #000f2e 100%);
+}
+
+/* ticket-stub accent stripe */
+.wyr-bg::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bb-yellow) 0px, var(--bb-yellow) 20px,
+    var(--bb-navy-deep) 20px, var(--bb-navy-deep) 28px
+  );
+}
+
+.wyr-app {
+  position: relative; z-index: 1;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+
+/* === Top Bar === */
+.wyr-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px;
+  background: var(--bb-navy);
+  border-bottom: 4px solid var(--bb-yellow);
+  position: relative; z-index: 10;
+}
+.wyr-topbar-brand {
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: transform 0.12s ease;
+}
+.wyr-topbar-brand:hover { transform: scale(1.03); }
+.wyr-topbar-logo {
+  font-family: var(--bb-font-display); font-size: 1.4rem;
+  font-weight: 700; color: var(--bb-yellow);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  letter-spacing: 0.02em;
+}
+.wyr-topbar-sub {
+  font-family: var(--bb-font-body); font-size: 0.7rem;
+  font-weight: 700; color: var(--bb-yellow-soft);
+  text-transform: uppercase; letter-spacing: 0.15em;
+  opacity: 0.7;
+}
+.wyr-topbar-right { display: flex; align-items: center; gap: 10px; }
+.wyr-score-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 14px; background: rgba(255,209,0,0.1);
+  border: 2px solid var(--bb-yellow); border-radius: 100px;
+  font-family: var(--bb-font-display); font-size: 0.85rem;
+  font-weight: 600; color: var(--bb-yellow);
+}
+.wyr-topbar-btn {
+  padding: 6px 18px; font-family: var(--bb-font-display);
+  font-size: 0.78rem; font-weight: 600; color: var(--bb-white);
+  background: var(--bb-blue); border: 2px solid var(--bb-yellow-dark);
+  border-radius: 6px; cursor: pointer; transition: all 0.12s ease;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.wyr-topbar-btn:hover { background: var(--bb-yellow); color: var(--bb-navy); }
+
+/* === Views === */
+.wyr-view { display: none; flex: 1; }
+.wyr-view.active {
+  display: flex;
+  animation: wyr-enter 0.35s ease forwards;
+}
+@keyframes wyr-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === LANDING === */
+.wyr-landing {
+  align-items: center; justify-content: center; padding: 24px 20px 48px;
+}
+.wyr-landing-box {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 22px; max-width: 520px; width: 100%;
+  background: linear-gradient(180deg, var(--bb-navy) 0%, var(--bb-navy-deep) 100%);
+  border: 4px solid var(--bb-yellow); border-radius: var(--bb-radius-lg);
+  padding: 44px 32px 36px;
+  box-shadow: var(--bb-shadow-lg), var(--bb-shadow-yellow);
+  position: relative; overflow: hidden;
+}
+/* Film strip top edge */
+.wyr-landing-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--bb-navy-deep) 0px, var(--bb-navy-deep) 8px,
+      var(--bb-yellow) 8px, var(--bb-yellow) 10px,
+      var(--bb-navy-deep) 10px, var(--bb-navy-deep) 18px
+    );
+  border-bottom: 2px solid var(--bb-yellow-dark);
+}
+.wyr-landing-box::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--bb-navy-deep) 0px, var(--bb-navy-deep) 8px,
+      var(--bb-yellow) 8px, var(--bb-yellow) 10px,
+      var(--bb-navy-deep) 10px, var(--bb-navy-deep) 18px
+    );
+  border-top: 2px solid var(--bb-yellow-dark);
+}
+.wyr-landing-badge {
+  font-family: var(--bb-font-display); font-size: 0.72rem;
+  font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--bb-yellow); background: rgba(255,209,0,0.08);
+  border: 1px solid rgba(255,209,0,0.25); border-radius: 4px;
+  padding: 3px 16px; margin-top: 8px;
+}
+.wyr-landing-title {
+  font-family: var(--bb-font-display); font-size: clamp(2.4rem, 9vw, 3.8rem);
+  font-weight: 700; line-height: 1.05; color: var(--bb-yellow);
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.6), 0 0 40px rgba(255,209,0,0.2);
+}
+.wyr-title-sub {
+  display: block; font-size: 0.45em; color: var(--bb-white);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  letter-spacing: 0.08em; margin-top: 4px;
+}
+.wyr-landing-tagline {
+  font-size: 1rem; color: var(--bb-off-white);
+  max-width: 360px; line-height: 1.5; opacity: 0.8;
+}
+.wyr-landing-cats {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 6px; max-width: 400px;
+}
+.wyr-cat-chip {
+  padding: 5px 14px; border-radius: 4px;
+  border: 2px solid rgba(255,209,0,0.2); background: var(--bb-card);
+  color: var(--bb-off-white); font-family: var(--bb-font-display);
+  font-size: 0.72rem; font-weight: 500; cursor: pointer;
+  transition: all 0.12s ease; user-select: none;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.wyr-cat-chip:hover { border-color: var(--bb-yellow); color: var(--bb-yellow); }
+.wyr-cat-chip.active {
+  border-color: var(--bb-yellow); background: var(--bb-yellow);
+  color: var(--bb-navy); font-weight: 700;
+}
+.wyr-btn-play {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 52px; font-family: var(--bb-font-display);
+  font-size: 1.2rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--bb-navy-deep);
+  background: linear-gradient(180deg, var(--bb-yellow) 0%, var(--bb-yellow-dark) 100%);
+  border: 3px solid #b39500; border-top-color: var(--bb-yellow-soft);
+  border-radius: 8px; cursor: pointer;
+  box-shadow: var(--bb-shadow-lg), 0 0 30px rgba(255,209,0,0.25);
+  transition: all 0.12s ease;
+}
+.wyr-btn-play:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--bb-shadow-lg), 0 0 50px rgba(255,209,0,0.4);
+}
+.wyr-btn-play:active { transform: translateY(1px); box-shadow: 3px 3px 0 rgba(0,0,0,0.5); }
+.wyr-landing-hint {
+  font-size: 0.7rem; color: rgba(232,228,217,0.35); margin-top: -6px;
+}
+
+/* === GAME === */
+.wyr-game {
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px 20px 32px; gap: 20px; flex: 1;
+}
+.wyr-game-top { display: flex; align-items: center; gap: 14px; }
+.wyr-game-cat {
+  padding: 3px 14px; border-radius: 4px;
+  font-family: var(--bb-font-display); font-size: 0.72rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--bb-yellow); background: rgba(255,209,0,0.1);
+  border: 1px solid rgba(255,209,0,0.25);
+}
+.wyr-game-question {
+  font-family: var(--bb-font-display); font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+  text-align: center; max-width: 620px; text-transform: uppercase;
+  color: var(--bb-yellow);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+/* === Cards === */
+.wyr-cards {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 0; align-items: stretch;
+  width: 100%; max-width: 960px;
+}
+.wyr-card {
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  gap: 16px; padding: 44px 32px;
+  min-height: 280px;
+  border-radius: var(--bb-radius-lg);
+  border: 4px solid var(--bb-yellow-dark);
+  cursor: pointer; font-family: var(--bb-font-body);
+  transition: all 0.2s ease; overflow: hidden;
+  color: var(--bb-white);
+}
+.wyr-card--a {
+  background: linear-gradient(160deg, #002670 0%, #001a4d 100%);
+  border-color: #3366cc;
+}
+.wyr-card--b {
+  background: linear-gradient(160deg, #003080 0%, #001040 100%);
+  border-color: #3366cc;
+}
+.wyr-card:hover {
+  transform: translateY(-6px) scale(1.02); z-index: 2;
+  border-color: var(--bb-yellow);
+  box-shadow: var(--bb-shadow-lg), var(--bb-shadow-yellow);
+}
+.wyr-card:active { transform: translateY(-1px) scale(0.98); }
+.wyr-card-label {
+  font-family: var(--bb-font-display); font-size: 1.1rem;
+  font-weight: 700; color: var(--bb-yellow); opacity: 0.6;
+  letter-spacing: 0.1em;
+}
+.wyr-card-text {
+  font-size: clamp(1.05rem, 2.8vw, 1.3rem);
+  font-weight: 700; line-height: 1.5;
+}
+
+/* Picked overlay */
+.wyr-card-picked {
+  position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center;
+  font-family: var(--bb-font-display); font-size: 1.6rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--bb-navy-deep); background: var(--bb-yellow);
+  border-radius: inherit; opacity: 0; transform: scale(0.8);
+  transition: all 0.3s var(--bb-ease); pointer-events: none;
+}
+.wyr-card.selected { pointer-events: none; }
+.wyr-card.selected .wyr-card-picked { opacity: 1; transform: scale(1); }
+.wyr-card.selected {
+  border-color: var(--bb-yellow);
+  box-shadow: 0 0 50px rgba(255,209,0,0.5), var(--bb-shadow);
+}
+.wyr-card.dimmed {
+  opacity: 0.3; transform: scale(0.95);
+  pointer-events: none; filter: grayscale(0.5) brightness(0.7);
+}
+.wyr-card.entering { animation: wyr-slam 0.4s var(--bb-ease) forwards; }
+.wyr-card--b.entering { animation-delay: 0.06s; }
+@keyframes wyr-slam {
+  from { opacity: 0; transform: translateY(20px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* OR badge */
+.wyr-or {
+  display: flex; align-items: center; justify-content: center;
+  z-index: 3; padding: 0 6px;
+}
+.wyr-or span {
+  width: 54px; height: 54px; display: flex;
+  align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--bb-yellow); border: 4px solid var(--bb-navy);
+  font-family: var(--bb-font-display); font-size: 0.8rem;
+  font-weight: 700; color: var(--bb-navy-deep);
+  box-shadow: var(--bb-shadow);
+}
+.wyr-btn-skip {
+  font-family: var(--bb-font-body); font-size: 0.8rem; font-weight: 700;
+  color: var(--bb-gray); background: none; border: none;
+  cursor: pointer; padding: 6px 16px; transition: color 0.12s ease;
+  opacity: 0.5;
+}
+.wyr-btn-skip:hover { color: var(--bb-yellow); opacity: 1; }
+
+/* === History === */
+.wyr-history {
+  flex-direction: column; align-items: center;
+  padding: 32px 20px 48px; gap: 24px;
+}
+.wyr-history-header {
+  text-align: center; display: flex; flex-direction: column;
+  gap: 16px; align-items: center;
+}
+.wyr-history-heading {
+  font-family: var(--bb-font-display); font-size: 1.8rem;
+  font-weight: 700; text-transform: uppercase; color: var(--bb-yellow);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+}
+.wyr-history-stats { display: flex; gap: 20px; }
+.wyr-hstat {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--bb-card); border: 3px solid var(--bb-yellow-dark);
+  border-radius: var(--bb-radius); padding: 14px 28px;
+  box-shadow: var(--bb-shadow);
+}
+.wyr-hstat-num {
+  font-family: var(--bb-font-display); font-size: 1.8rem;
+  font-weight: 700; color: var(--bb-yellow);
+}
+.wyr-hstat-lbl {
+  font-family: var(--bb-font-display); font-size: 0.65rem;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--bb-gray); margin-top: 2px;
+}
+.wyr-history-list {
+  width: 100%; max-width: 560px; display: flex;
+  flex-direction: column; gap: 8px;
+}
+.wyr-history-item {
+  background: var(--bb-card); border: 2px solid rgba(255,209,0,0.15);
+  border-radius: var(--bb-radius); padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.35); transition: transform 0.1s ease;
+}
+.wyr-history-item:hover { transform: translateX(3px); border-color: rgba(255,209,0,0.3); }
+.wyr-h-cat {
+  font-family: var(--bb-font-display); font-size: 0.65rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--bb-yellow);
+}
+.wyr-h-chosen { font-size: 0.95rem; font-weight: 700; color: var(--bb-white); }
+.wyr-h-chosen .wyr-h-label { color: var(--bb-yellow); }
+.wyr-h-vs { font-size: 0.8rem; color: var(--bb-gray); }
+.wyr-history-empty {
+  text-align: center; color: var(--bb-gray);
+  padding: 48px 20px; font-size: 0.95rem;
+}
+.wyr-history-actions {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+}
+
+/* Retro Buttons */
+.wyr-btn {
+  padding: 12px 28px; font-family: var(--bb-font-display);
+  font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--bb-navy-deep);
+  background: linear-gradient(180deg, var(--bb-yellow) 0%, var(--bb-yellow-dark) 100%);
+  border: 3px solid #b39500; border-top-color: var(--bb-yellow-soft);
+  border-radius: 8px; cursor: pointer; box-shadow: var(--bb-shadow);
+  transition: all 0.12s ease;
+}
+.wyr-btn:hover { transform: translateY(-2px); box-shadow: var(--bb-shadow-lg); }
+.wyr-btn:active { transform: translateY(1px); box-shadow: 2px 2px 0 rgba(0,0,0,0.4); }
+.wyr-btn--ghost {
+  background: transparent; border: 2px solid rgba(255,209,0,0.3);
+  color: var(--bb-off-white);
+}
+.wyr-btn--ghost:hover { border-color: var(--bb-yellow); color: var(--bb-yellow); }
+
+/* Toast */
+.wyr-toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--bb-navy); border: 3px solid var(--bb-yellow);
+  border-radius: var(--bb-radius); padding: 10px 24px;
+  font-family: var(--bb-font-display); font-size: 0.85rem;
+  font-weight: 600; color: var(--bb-yellow);
+  box-shadow: var(--bb-shadow-lg); z-index: 100;
+  opacity: 0; transition: all 0.25s var(--bb-ease); pointer-events: none;
+}
+.wyr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* === Responsive === */
+@media (max-width: 700px) {
+  .wyr-topbar { padding: 10px 16px; }
+  .wyr-topbar-sub { display: none; }
+  .wyr-cards { grid-template-columns: 1fr; gap: 10px; max-width: 480px; }
+  .wyr-or { padding: 2px 0; }
+  .wyr-or span { width: 42px; height: 42px; font-size: 0.65rem; }
+  .wyr-card { min-height: 180px; padding: 32px 24px; }
+  .wyr-landing-box { padding: 44px 24px 36px; }
+  .wyr-game { padding: 14px 16px 28px; gap: 16px; }
+}
+@media (min-height: 800px) {
+  .wyr-card { min-height: 320px; padding: 48px 36px; }
+  .wyr-card-text { font-size: clamp(1.1rem, 3vw, 1.4rem); }
+}
+@media (max-width: 380px) {
+  .wyr-landing-title { font-size: 2.2rem; }
+  .wyr-card { min-height: 150px; padding: 24px 18px; }
+  .wyr-game-question { font-size: 1.2rem; }
+}
+:focus-visible { outline: 2px solid var(--bb-yellow); outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+::selection { background: var(--bb-yellow); color: var(--bb-navy-deep); }
+</style>
+</head>
+<body>
+
+<div class="wyr-bg" aria-hidden="true"></div>
+
+<div class="wyr-app">
+
+  <header class="wyr-topbar">
+    <div class="wyr-topbar-brand" role="button" tabindex="0" aria-label="Home">
+      <span class="wyr-topbar-logo">WOULD YOU RATHER</span>
+      <span class="wyr-topbar-sub">Video Edition</span>
+    </div>
+    <div class="wyr-topbar-right">
+      <div class="wyr-score-pill">
+        <span>&#9733;</span>
+        <span class="wyr-score-count">0</span>
+      </div>
+      <button class="wyr-topbar-btn" id="wyr-btn-history">History</button>
+    </div>
+  </header>
+
+  <!-- Landing -->
+  <main class="wyr-view wyr-landing active" id="wyr-view-landing">
+    <div class="wyr-landing-box">
+      <div class="wyr-landing-badge">Now Playing</div>
+      <h1 class="wyr-landing-title">
+        Would You Rather
+        <span class="wyr-title-sub">100+ choices. Movies. No wrong answers. Press play.</span>
+      </h1>
+      <p class="wyr-landing-tagline">Pick a category or jump straight in.</p>
+      <div class="wyr-landing-cats" role="group" aria-label="Pick a category"></div>
+      <button class="wyr-btn-play" id="wyr-btn-start">
+        <span>&#9654; PLAY</span>
+      </button>
+      <p class="wyr-landing-hint">Be kind, rewind... your answers are saved.</p>
+    </div>
+  </main>
+
+  <!-- Game -->
+  <section class="wyr-view wyr-game" id="wyr-view-game">
+    <div class="wyr-game-top">
+      <span class="wyr-game-cat">funny</span>
+    </div>
+    <h2 class="wyr-game-question">Would you rather...</h2>
+    <div class="wyr-cards" role="group" aria-label="Choose one">
+      <button class="wyr-card wyr-card--a" data-side="a" aria-label="Option A">
+        <span class="wyr-card-label">A</span>
+        <span class="wyr-card-text">Loading...</span>
+        <span class="wyr-card-picked" aria-hidden="true">&#10003; YOUR PICK</span>
+      </button>
+      <div class="wyr-or" aria-hidden="true"><span>OR</span></div>
+      <button class="wyr-card wyr-card--b" data-side="b" aria-label="Option B">
+        <span class="wyr-card-label">B</span>
+        <span class="wyr-card-text">Loading...</span>
+        <span class="wyr-card-picked" aria-hidden="true">&#10003; YOUR PICK</span>
+      </button>
+    </div>
+    <button class="wyr-btn-skip" id="wyr-btn-skip">skip &#187;</button>
+  </section>
+
+  <!-- History -->
+  <section class="wyr-view wyr-history" id="wyr-view-history">
+    <div class="wyr-history-header">
+      <h2 class="wyr-history-heading">Your Picks</h2>
+      <div class="wyr-history-stats">
+        <div class="wyr-hstat"><span class="wyr-hstat-num wyr-stat-answered">0</span><span class="wyr-hstat-lbl">answered</span></div>
+        <div class="wyr-hstat"><span class="wyr-hstat-num wyr-stat-categories">0</span><span class="wyr-hstat-lbl">categories</span></div>
+      </div>
+    </div>
+    <div class="wyr-history-list"></div>
+    <div class="wyr-history-actions">
+      <button class="wyr-btn" id="wyr-btn-back-game">Back to Game</button>
+      <button class="wyr-btn wyr-btn--ghost" id="wyr-btn-back-home">Home</button>
+      <button class="wyr-btn wyr-btn--ghost" id="wyr-btn-clear-history">Clear All</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="wyr-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    {id:1,category:"funny",optionA:"Always have to speak in rhymes",optionB:"Always have to sing instead of talk"},
+    {id:2,category:"food",optionA:"Only eat pizza for every meal for a year",optionB:"Never eat pizza again"},
+    {id:3,category:"impossible",optionA:"Be able to fly but only 3 feet off the ground",optionB:"Be invisible but only when nobody is looking"},
+    {id:4,category:"travel",optionA:"Live in a treehouse in the Amazon rainforest",optionB:"Live in an igloo in Antarctica with unlimited hot cocoa"},
+    {id:5,category:"relationships",optionA:"Know what everyone really thinks about you",optionB:"Never be able to tell when someone is lying to you"},
+    {id:6,category:"chaotic",optionA:"Have a rewind button for your life but it only goes back 10 seconds",optionB:"Have a pause button but you age while everything is frozen"},
+    {id:7,category:"funny",optionA:"Have fingers as long as your legs",optionB:"Have legs as long as your fingers"},
+    {id:8,category:"food",optionA:"Have taste buds on your fingers",optionB:"Have taste buds on the bottom of your feet"},
+    {id:9,category:"impossible",optionA:"Be the funniest person in every room",optionB:"Be the smartest person in every room"},
+    {id:10,category:"hypothetical",optionA:"Live in a world with no internet",optionB:"Live in a world with no air conditioning or heating"},
+    {id:11,category:"travel",optionA:"Explore the deepest part of the ocean in a submarine",optionB:"Explore outer space on a one-way trip to Mars"},
+    {id:12,category:"funny",optionA:"Accidentally send a love letter to your boss",optionB:"Accidentally send a work email to your crush"},
+    {id:13,category:"chaotic",optionA:"Every time you sneeze, you teleport to a random place on Earth",optionB:"Every time you hiccup, you swap bodies with the nearest stranger for an hour"},
+    {id:14,category:"food",optionA:"Only eat food that is bright blue",optionB:"Only eat food that smells terrible but tastes amazing"},
+    {id:15,category:"relationships",optionA:"Have one best friend you can trust completely",optionB:"Have 20 good friends but never be sure who truly has your back"},
+    {id:16,category:"impossible",optionA:"Have the ability to talk to animals but they are all extremely rude",optionB:"Have the ability to read minds but only hear people\u2019s negative thoughts"},
+    {id:17,category:"hypothetical",optionA:"Relive the same perfect day forever",optionB:"Live a normal life but never experience the same day twice"},
+    {id:18,category:"funny",optionA:"Have a permanent clown nose",optionB:"Have permanent clown shoes"},
+    {id:19,category:"travel",optionA:"Road trip across every country with no budget limit",optionB:"Teleport anywhere instantly but only once per month"},
+    {id:20,category:"chaotic",optionA:"Everything you draw becomes real",optionB:"Everything you write in fiction happens in real life"},
+    {id:21,category:"food",optionA:"Be a world-famous chef who can never eat their own cooking",optionB:"Be a terrible cook whose food everyone else loves"},
+    {id:22,category:"impossible",optionA:"Know exactly how you\u2019ll die but not when",optionB:"Know exactly when you\u2019ll die but not how"},
+    {id:23,category:"relationships",optionA:"Always know when someone is about to ghost you",optionB:"Always know when someone has a crush on you"},
+    {id:24,category:"hypothetical",optionA:"Have your life narrated by Morgan Freeman 24/7",optionB:"Have a personal theme song that plays whenever you enter a room"},
+    {id:25,category:"funny",optionA:"Only be able to whisper for the rest of your life",optionB:"Only be able to shout for the rest of your life"},
+    {id:26,category:"chaotic",optionA:"Wake up in a different country every morning",optionB:"Wake up as a different person every morning but keep your own mind"},
+    {id:27,category:"travel",optionA:"Live on a private island with no one else",optionB:"Live in the world\u2019s busiest city with free access to everything"},
+    {id:28,category:"food",optionA:"Have unlimited sushi forever",optionB:"Have unlimited tacos forever"},
+    {id:29,category:"impossible",optionA:"Speak every language fluently",optionB:"Play every musical instrument perfectly"},
+    {id:30,category:"hypothetical",optionA:"Live in the Harry Potter universe",optionB:"Live in the Marvel universe"},
+    {id:31,category:"relationships",optionA:"Be with someone who makes you laugh every day but is terrible with money",optionB:"Be with someone who is financially brilliant but has no sense of humor"},
+    {id:32,category:"chaotic",optionA:"Have a personal robot butler that occasionally malfunctions hilariously",optionB:"Have a magic carpet that only flies when you sing to it"},
+    {id:33,category:"funny",optionA:"Laugh uncontrollably every time someone says your name",optionB:"Cry a single tear every time you hear a joke"},
+    {id:34,category:"food",optionA:"Every drink you pour turns into water",optionB:"Every food you microwave turns into a burrito"},
+    {id:35,category:"impossible",optionA:"Have perfect memory of everything you\u2019ve ever experienced",optionB:"Be able to forget anything you want instantly"},
+    {id:36,category:"travel",optionA:"Live in a cabin in the Swiss Alps",optionB:"Live in a beach house in Bali"},
+    {id:37,category:"hypothetical",optionA:"Be born 100 years in the past",optionB:"Be born 100 years in the future"},
+    {id:38,category:"chaotic",optionA:"Your pet can suddenly talk but only complains about you",optionB:"Your houseplants come alive and judge your lifestyle choices"},
+    {id:39,category:"relationships",optionA:"Always say exactly what you\u2019re thinking out loud",optionB:"Never be able to express your true feelings"},
+    {id:40,category:"funny",optionA:"Have a tail that wags when you\u2019re happy",optionB:"Have ears that perk up when you\u2019re interested"},
+    {id:41,category:"impossible",optionA:"Be able to stop time for everyone except yourself",optionB:"Be able to speed up time but only for yourself"},
+    {id:42,category:"food",optionA:"Only eat breakfast food for every meal",optionB:"Never eat breakfast food again"},
+    {id:43,category:"hypothetical",optionA:"Discover a new species and name it after yourself",optionB:"Discover an ancient lost city and explore it first"},
+    {id:44,category:"travel",optionA:"Have a first-class flight anywhere, anytime, for free",optionB:"Have a luxury camper van and unlimited gas forever"},
+    {id:45,category:"chaotic",optionA:"Every time you open a door, it leads to a random room in the world",optionB:"Every time you fall asleep, you wake up in a different decade"},
+    {id:46,category:"funny",optionA:"Have to walk everywhere backwards",optionB:"Have to skip everywhere instead of walk"},
+    {id:47,category:"relationships",optionA:"Have a friend who is brutally honest about everything",optionB:"Have a friend who always tells you what you want to hear"},
+    {id:48,category:"impossible",optionA:"Be able to breathe underwater",optionB:"Be able to survive in the vacuum of space"},
+    {id:49,category:"hypothetical",optionA:"Have the power to make anyone instantly like you",optionB:"Have the power to make anyone instantly tell the truth"},
+    {id:50,category:"food",optionA:"Your kitchen magically cleans itself but you can only cook one recipe",optionB:"You can cook anything perfectly but the kitchen is always a disaster"},
+    {id:51,category:"funny",optionA:"Sneeze confetti every time",optionB:"Burp a small trumpet sound every time"},
+    {id:52,category:"funny",optionA:"Have your internal monologue broadcast on a speaker",optionB:"Have subtitles appear above your head showing your real thoughts"},
+    {id:53,category:"funny",optionA:"Only be able to communicate through interpretive dance at work",optionB:"Only be able to communicate through song lyrics in public"},
+    {id:54,category:"funny",optionA:"Have autocorrect apply to everything you say out loud",optionB:"Have a laugh track play after everything you say"},
+    {id:55,category:"funny",optionA:"Accidentally like a 5-year-old photo every time you stalk someone online",optionB:"Have your browser history projected on your forehead"},
+    {id:56,category:"food",optionA:"Every meal you eat is slightly too spicy",optionB:"Every meal you eat is slightly too sweet"},
+    {id:57,category:"food",optionA:"Only eat foods that start with the letter B",optionB:"Only eat foods that are the color green"},
+    {id:58,category:"food",optionA:"Have Gordon Ramsay critique every meal you make",optionB:"Have Guy Fieri narrate every bite you take"},
+    {id:59,category:"food",optionA:"Never taste chocolate again",optionB:"Never taste cheese again"},
+    {id:60,category:"food",optionA:"Everything you eat has the texture of a rice cake",optionB:"Everything you drink has the texture of a smoothie"},
+    {id:61,category:"impossible",optionA:"Have the ability to pause live conversations to think of a comeback",optionB:"Have the ability to redo any social interaction within 5 minutes"},
+    {id:62,category:"impossible",optionA:"Always know the fastest route to anywhere",optionB:"Always know where you lost any item"},
+    {id:63,category:"impossible",optionA:"Be immune to all physical pain",optionB:"Be immune to all emotional pain"},
+    {id:64,category:"impossible",optionA:"See 10 minutes into your own future",optionB:"See 10 minutes into anyone else\u2019s future"},
+    {id:65,category:"impossible",optionA:"Have the strength of 10 people but the speed of a turtle",optionB:"Have the speed of a cheetah but the strength of a child"},
+    {id:66,category:"travel",optionA:"Spend a year living in a castle in Scotland",optionB:"Spend a year living on a houseboat in Thailand"},
+    {id:67,category:"travel",optionA:"Only travel by train for the rest of your life",optionB:"Only travel by boat for the rest of your life"},
+    {id:68,category:"travel",optionA:"Visit every country but only for 24 hours each",optionB:"Live in one foreign country for 10 years"},
+    {id:69,category:"travel",optionA:"Always have a window seat",optionB:"Always have an aisle seat"},
+    {id:70,category:"travel",optionA:"Go on a safari in Kenya",optionB:"Go diving at the Great Barrier Reef"},
+    {id:71,category:"relationships",optionA:"Date someone who is terrible at texting but amazing in person",optionB:"Date someone who is amazing at texting but awkward in person"},
+    {id:72,category:"relationships",optionA:"Have your partner plan every date forever",optionB:"Plan every date yourself forever"},
+    {id:73,category:"relationships",optionA:"Know every secret your friends keep from you",optionB:"Have your friends know every secret you keep from them"},
+    {id:74,category:"relationships",optionA:"Be the most popular person with no close friends",optionB:"Have 3 ride-or-die friends but nobody else likes you"},
+    {id:75,category:"relationships",optionA:"Always have to tell someone when they have food in their teeth",optionB:"Always have to tell someone when their fly is down"},
+    {id:76,category:"chaotic",optionA:"Everything you touch turns into Legos",optionB:"Everything you sit on turns into a beanbag chair"},
+    {id:77,category:"chaotic",optionA:"Rain always follows you within a 10-foot radius",optionB:"A spotlight shines on you at all times"},
+    {id:78,category:"chaotic",optionA:"Swap lives with a random person for one day every month",optionB:"Relive one random day from your past every month"},
+    {id:79,category:"chaotic",optionA:"Every lie you tell makes your nose grow slightly",optionB:"Every lie you tell makes you hiccup for 5 minutes"},
+    {id:80,category:"chaotic",optionA:"Have all traffic lights turn green when you approach",optionB:"Have all elevators arrive instantly when you press the button"},
+    {id:81,category:"hypothetical",optionA:"Know every language ever spoken, including dead ones",optionB:"Be able to talk to any animal that has ever existed"},
+    {id:82,category:"hypothetical",optionA:"Live in a world where nobody ever lies",optionB:"Live in a world where nobody ever gets sick"},
+    {id:83,category:"hypothetical",optionA:"Have a photographic memory starting now",optionB:"Be able to learn any skill in one hour"},
+    {id:84,category:"hypothetical",optionA:"Wake up tomorrow as the president for one week",optionB:"Wake up tomorrow as a billionaire for one day"},
+    {id:85,category:"hypothetical",optionA:"Find out that the simulation theory is true",optionB:"Find out that time travel has been secretly used for centuries"},
+    {id:86,category:"funny",optionA:"Have your voice permanently set to a whisper-yell",optionB:"Have your walk permanently set to a power strut"},
+    {id:87,category:"food",optionA:"Eat a bowl of cereal with water instead of milk forever",optionB:"Put ketchup on every single meal forever"},
+    {id:88,category:"impossible",optionA:"Control the weather but only in a 1-mile radius",optionB:"Control gravity but only for yourself"},
+    {id:89,category:"travel",optionA:"Take a one-way trip 1000 years into the future",optionB:"Take a one-way trip 1000 years into the past with modern knowledge"},
+    {id:90,category:"relationships",optionA:"Have a friend who always cancels plans but is incredible when they show up",optionB:"Have a friend who always shows up but is boring every time"},
+    {id:91,category:"chaotic",optionA:"Every photo you take has a random celebrity photobombing it",optionB:"Every voicemail you leave is auto-tuned"},
+    {id:92,category:"hypothetical",optionA:"Discover the cure for one disease of your choice",optionB:"Invent something that makes one daily task obsolete for everyone"},
+    {id:93,category:"funny",optionA:"Your shadow has a mind of its own and mocks you",optionB:"Your reflection gives you unsolicited advice"},
+    {id:94,category:"food",optionA:"Never eat at a restaurant again",optionB:"Never cook at home again"},
+    {id:95,category:"impossible",optionA:"Teleport but you arrive naked every time",optionB:"Fly but only at walking speed"},
+    {id:96,category:"travel",optionA:"Always stay in 5-star hotels but can only go to one country",optionB:"Stay in hostels but can go anywhere you want"},
+    {id:97,category:"relationships",optionA:"Have a partner who remembers every argument perfectly",optionB:"Have a partner who forgets every argument instantly"},
+    {id:98,category:"chaotic",optionA:"Every time you clap, the lights in the room toggle",optionB:"Every time you snap, a random song starts playing"},
+    {id:99,category:"hypothetical",optionA:"Live in a world with no social media",optionB:"Live in a world with no video games"},
+    {id:100,category:"funny",optionA:"Have a narrator describe your mundane tasks dramatically",optionB:"Have boss music play every time someone important enters the room"}
+  ];
+
+  var MOVIES = [
+    "The Shawshank Redemption (1994)","The Godfather (1972)","The Dark Knight (2008)","Pulp Fiction (1994)",
+    "Schindler\u2019s List (1993)","The Lord of the Rings: Return of the King (2003)","Fight Club (1999)",
+    "Forrest Gump (1994)","Inception (2010)","The Matrix (1999)","Goodfellas (1990)","Star Wars: A New Hope (1977)",
+    "The Empire Strikes Back (1980)","One Flew Over the Cuckoo\u2019s Nest (1975)","Se7en (1995)",
+    "The Silence of the Lambs (1991)","It\u2019s a Wonderful Life (1946)","Saving Private Ryan (1998)",
+    "Interstellar (2014)","The Green Mile (1999)","The Lion King (1994)","Back to the Future (1985)",
+    "Gladiator (2000)","The Departed (2006)","Whiplash (2014)","The Prestige (2006)","Memento (2000)",
+    "Alien (1979)","Terminator 2: Judgment Day (1991)","Raiders of the Lost Ark (1981)",
+    "The Shining (1980)","Jurassic Park (1993)","Braveheart (1995)","The Truman Show (1998)",
+    "Eternal Sunshine of the Spotless Mind (2004)","Good Will Hunting (1997)",
+    "No Country for Old Men (2007)","Django Unchained (2012)","The Big Lebowski (1998)",
+    "Spirited Away (2001)","Parasite (2019)","Jaws (1975)","Rocky (1976)","Die Hard (1988)",
+    "The Breakfast Club (1985)","Ferris Bueller\u2019s Day Off (1986)","E.T. the Extra-Terrestrial (1982)",
+    "Titanic (1997)","The Wizard of Oz (1939)","Casablanca (1942)","2001: A Space Odyssey (1968)",
+    "Psycho (1960)","Rear Window (1954)","Vertigo (1958)","Taxi Driver (1976)","A Clockwork Orange (1971)",
+    "Blade Runner (1982)","Apocalypse Now (1979)","The Godfather Part II (1974)",
+    "Reservoir Dogs (1992)","Kill Bill: Volume 1 (2003)","There Will Be Blood (2007)",
+    "Moonlight (2016)","Get Out (2017)","Mad Max: Fury Road (2015)","The Social Network (2010)",
+    "Black Swan (2010)","Inglourious Basterds (2009)","The Grand Budapest Hotel (2014)",
+    "Her (2013)","Arrival (2016)","La La Land (2016)","Spider-Man: Into the Spider-Verse (2018)",
+    "Everything Everywhere All at Once (2022)","Top Gun: Maverick (2022)","Toy Story (1995)",
+    "Finding Nemo (2003)","WALL-E (2008)","Up (2009)","Ratatouille (2007)","Coco (2017)","Inside Out (2015)",
+    "The Iron Giant (1999)","Princess Mononoke (1997)","Akira (1988)","Oldboy (2003)",
+    "City of God (2002)","Amelie (2001)","Pan\u2019s Labyrinth (2006)","Life Is Beautiful (1997)",
+    "Cinema Paradiso (1988)","The Princess Bride (1987)","Ghostbusters (1984)","Groundhog Day (1993)",
+    "Superbad (2007)","Mean Girls (2004)","Bridesmaids (2011)","The Hangover (2009)",
+    "Anchorman (2004)","Step Brothers (2008)","Napoleon Dynamite (2004)","Scarface (1983)",
+    "Heat (1995)","Casino (1995)"
+  ];
+
+  var state = {
+    pool: [],
+    seen: {},
+    seenMoviePairs: {},  // tracks "idx1-idx2" pairs so no movie matchup repeats
+    current: null,
+    history: [],
+    answered: 0,
+    selectedCategory: 'all',
+    locked: false
+  };
+
+  var STORAGE_KEY = 'wyr_session';
+  var AUTO_ADVANCE_MS = 1500;
+
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  var views = {
+    landing: $('#wyr-view-landing'),
+    game: $('#wyr-view-game'),
+    history: $('#wyr-view-history')
+  };
+
+  /* --- Session --- */
+  function saveSession() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        history: state.history,
+        answered: state.answered,
+        selectedCategory: state.selectedCategory,
+        seen: state.seen,
+        seenMoviePairs: state.seenMoviePairs
+      }));
+    } catch(e) {}
+  }
+
+  function restoreSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (s) {
+        state.history = s.history || [];
+        state.answered = s.answered || 0;
+        state.selectedCategory = s.selectedCategory || 'all';
+        state.seen = s.seen || {};
+        state.seenMoviePairs = s.seenMoviePairs || {};
+      }
+    } catch(e) {}
+    updateScore();
+  }
+
+  /* --- Nav --- */
+  function showView(name) {
+    Object.keys(views).forEach(function(k) { views[k].classList.remove('active'); });
+    if (views[name]) {
+      void views[name].offsetWidth;
+      views[name].classList.add('active');
+    }
+  }
+
+  /* --- Categories --- */
+  function getCategories() {
+    var cats = {};
+    QUESTIONS.forEach(function(q) { cats[q.category] = true; });
+    cats['movies'] = true;
+    return ['all'].concat(Object.keys(cats).sort());
+  }
+
+  function isMovieMode() {
+    return state.selectedCategory === 'movies';
+  }
+
+  function getCategoryQuestions() {
+    if (state.selectedCategory === 'movies') return []; // movies use dynamic pairing
+    if (state.selectedCategory === 'all') return QUESTIONS;
+    return QUESTIONS.filter(function(q) { return q.category === state.selectedCategory; });
+  }
+
+  function renderCategoryChips() {
+    var wrap = $('.wyr-landing-cats');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    getCategories().forEach(function(cat) {
+      var chip = document.createElement('button');
+      chip.className = 'wyr-cat-chip' + (cat === state.selectedCategory ? ' active' : '');
+      chip.textContent = cat === 'all' ? 'All' : cap(cat);
+      chip.setAttribute('aria-pressed', String(cat === state.selectedCategory));
+      chip.addEventListener('click', function() {
+        state.selectedCategory = cat;
+        // Reset pool when category changes
+        state.pool = [];
+        state.seen = {};
+        state.seenMoviePairs = {};
+        $$('.wyr-cat-chip').forEach(function(c) {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  /* --- Pool (no repeats) --- */
+  function buildPool() {
+    if (isMovieMode()) return; // movies don't use pool
+    var available = getCategoryQuestions();
+    var unseen = available.filter(function(q) { return !state.seen[q.id]; });
+
+    if (unseen.length === 0) {
+      state.seen = {};
+      unseen = available.slice();
+    }
+
+    state.pool = shuffle(unseen);
+  }
+
+  /* Generate a unique movie pair that hasn't been shown */
+  function generateMoviePair() {
+    var maxPairs = (MOVIES.length * (MOVIES.length - 1)) / 2;
+
+    // If all pairs exhausted, reset
+    if (Object.keys(state.seenMoviePairs).length >= maxPairs) {
+      state.seenMoviePairs = {};
+    }
+
+    var a, b, key;
+    var attempts = 0;
+    do {
+      a = Math.floor(Math.random() * MOVIES.length);
+      b = Math.floor(Math.random() * MOVIES.length);
+      while (b === a) {
+        b = Math.floor(Math.random() * MOVIES.length);
+      }
+      key = Math.min(a, b) + '-' + Math.max(a, b);
+      attempts++;
+    } while (state.seenMoviePairs[key] && attempts < 500);
+
+    state.seenMoviePairs[key] = true;
+
+    return {
+      id: 'mv-' + key,
+      category: 'movies',
+      optionA: MOVIES[a],
+      optionB: MOVIES[b]
+    };
+  }
+
+  function nextQuestion() {
+    if (isMovieMode()) {
+      state.current = generateMoviePair();
+    } else if (state.selectedCategory === 'all' && Math.random() < 0.2) {
+      // In "all" mode, ~20% chance of a movie matchup round
+      state.current = generateMoviePair();
+    } else {
+      if (state.pool.length === 0) buildPool();
+      state.current = state.pool.pop();
+      state.seen[state.current.id] = true;
+    }
+    state.locked = false;
+    renderGame();
+  }
+
+  /* --- Render Game --- */
+  function renderGame() {
+    var q = state.current;
+    if (!q) return;
+
+    $('.wyr-game-cat').textContent = cap(q.category);
+    $('.wyr-game-question').textContent = q.category === 'movies'
+      ? 'Which movie do you prefer?'
+      : 'Would you rather...';
+
+    var cardA = $('.wyr-card--a');
+    var cardB = $('.wyr-card--b');
+
+    [cardA, cardB].forEach(function(c) {
+      c.classList.remove('selected', 'dimmed', 'entering');
+      c.disabled = false;
+    });
+
+    cardA.querySelector('.wyr-card-text').textContent = q.optionA;
+    cardB.querySelector('.wyr-card-text').textContent = q.optionB;
+
+    void cardA.offsetWidth;
+    cardA.classList.add('entering');
+    cardB.classList.add('entering');
+  }
+
+  /* --- Selection --- */
+  function selectChoice(side) {
+    if (state.locked || !state.current) return;
+    state.locked = true;
+
+    var q = state.current;
+    var picked = side === 'a' ? $('.wyr-card--a') : $('.wyr-card--b');
+    var other = side === 'a' ? $('.wyr-card--b') : $('.wyr-card--a');
+
+    picked.classList.add('selected');
+    picked.disabled = true;
+    other.classList.add('dimmed');
+    other.disabled = true;
+
+    state.answered++;
+    state.history.unshift({
+      id: q.id, category: q.category,
+      optionA: q.optionA, optionB: q.optionB,
+      chosen: side,
+      chosenText: side === 'a' ? q.optionA : q.optionB
+    });
+    updateScore();
+    saveSession();
+
+    setTimeout(function() { nextQuestion(); }, AUTO_ADVANCE_MS);
+  }
+
+  function updateScore() {
+    var el = $('.wyr-score-count');
+    if (el) el.textContent = state.answered;
+  }
+
+  /* --- History --- */
+  function renderHistory() {
+    var list = $('.wyr-history-list');
+    var sa = $('.wyr-stat-answered');
+    var sc = $('.wyr-stat-categories');
+
+    if (sa) sa.textContent = state.history.length;
+    if (sc) {
+      var cats = {};
+      state.history.forEach(function(h) { cats[h.category] = true; });
+      sc.textContent = Object.keys(cats).length;
+    }
+    if (!list) return;
+    list.innerHTML = '';
+
+    if (state.history.length === 0) {
+      list.innerHTML = '<div class="wyr-history-empty">Nothing here yet. Go answer some questions!</div>';
+      return;
+    }
+
+    state.history.slice(0, 50).forEach(function(h) {
+      var el = document.createElement('div');
+      el.className = 'wyr-history-item';
+      var label = h.chosen === 'a' ? 'A' : 'B';
+      var other = h.chosen === 'a' ? h.optionB : h.optionA;
+      el.innerHTML =
+        '<span class="wyr-h-cat">' + cap(h.category) + '</span>' +
+        '<span class="wyr-h-chosen"><span class="wyr-h-label">' + label + ')</span> ' + esc(h.chosenText) + '</span>' +
+        '<span class="wyr-h-vs">over: ' + esc(other) + '</span>';
+      list.appendChild(el);
+    });
+  }
+
+  function clearHistory() {
+    state.history = [];
+    state.answered = 0;
+    state.seen = {};
+    state.seenMoviePairs = {};
+    state.pool = [];
+    saveSession();
+    updateScore();
+    renderHistory();
+    showToast('History cleared!');
+  }
+
+  /* --- Toast --- */
+  var toastT = null;
+  function showToast(msg) {
+    var el = $('.wyr-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function() { el.classList.remove('show'); }, 2200);
+  }
+
+  /* --- Utils --- */
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s; return d.innerHTML;
+  }
+
+  /* --- Events --- */
+  function bind() {
+    $('#wyr-btn-start').addEventListener('click', function() {
+      buildPool(); nextQuestion(); showView('game');
+    });
+    $$('.wyr-card').forEach(function(card) {
+      card.addEventListener('click', function() { selectChoice(card.dataset.side); });
+    });
+    document.addEventListener('keydown', function(e) {
+      if (!views.game.classList.contains('active')) return;
+      if (e.key === '1' || e.key === 'a' || e.key === 'A') selectChoice('a');
+      if (e.key === '2' || e.key === 'b' || e.key === 'B') selectChoice('b');
+    });
+    $('#wyr-btn-skip').addEventListener('click', function() {
+      if (!state.locked) nextQuestion();
+    });
+    $('#wyr-btn-history').addEventListener('click', function() {
+      renderHistory(); showView('history');
+    });
+    $('#wyr-btn-back-game').addEventListener('click', function() { showView('game'); });
+    $('#wyr-btn-back-home').addEventListener('click', function() {
+      renderCategoryChips(); showView('landing');
+    });
+    $('#wyr-btn-clear-history').addEventListener('click', clearHistory);
+    $('.wyr-topbar-brand').addEventListener('click', function() {
+      renderCategoryChips(); showView('landing');
+    });
+  }
+
+  function init() {
+    restoreSession();
+    renderCategoryChips();
+    bind();
+    showView('landing');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

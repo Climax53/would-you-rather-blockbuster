@@ -1,0 +1,25 @@
+<svg width="1280" height="320" viewBox="0 0 1280 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Would You Rather — pick a side, no wrong answers ever">
+  <title>Would You Rather?!</title>
+  <desc>Pick a side. No wrong answers, ever.</desc>
+  <rect width="1280" height="320" fill="#000f2e"/>
+  <rect x="0" y="312" width="1280" height="8" fill="#ffd100"/>
+  <text x="80" y="70" font-family="'Courier New', ui-monospace, monospace" font-size="22" letter-spacing="6" fill="#ffd100" font-weight="700">PARTY GAME</text>
+  <text x="76" y="156" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="78" font-weight="700" fill="#ffffff" letter-spacing="-1">Would You Rather?!</text>
+  <text x="80" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="27" fill="#b9c6e0" font-weight="400">Pick a side. No wrong answers, ever.</text>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="600">
+    <rect x="80" y="232" width="130" height="38" rx="19" fill="none" stroke="#ffd100" stroke-width="1.5"/>
+    <text x="145" y="257" fill="#ffd100" text-anchor="middle">Single file</text>
+    <rect x="220" y="232" width="148" height="38" rx="19" fill="none" stroke="#ffd100" stroke-width="1.5"/>
+    <text x="294" y="257" fill="#ffd100" text-anchor="middle">100% local</text>
+    <rect x="378" y="232" width="86" height="38" rx="19" fill="none" stroke="#ffd100" stroke-width="1.5"/>
+    <text x="421" y="257" fill="#ffd100" text-anchor="middle">MIT</text>
+  </g>
+  <g transform="translate(1015,160)">
+    <rect x="-98" y="-56" width="78" height="112" rx="10" fill="#003399" stroke="#ffd100" stroke-width="2.5"/>
+    <rect x="20" y="-56" width="78" height="112" rx="10" fill="#003399" stroke="#ffd100" stroke-width="2.5"/>
+    <text x="-59" y="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#ffd100" text-anchor="middle">A</text>
+    <text x="59" y="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#ffd100" text-anchor="middle">B</text>
+    <circle cx="0" cy="0" r="25" fill="#ffd100"/>
+    <text x="0" y="7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#000f2e" text-anchor="middle">OR</text>
+  </g>
+</svg>
